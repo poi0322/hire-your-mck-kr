@@ -60,7 +60,19 @@ def _font(family, bold):
     for n in names:
         p = _find(n)
         if p:
-            return ImageFont.truetype(p, 200)  # measure at 200 px, scale to points
+            idx = 1 if n.startswith("NotoSansCJK-") else 0
+            font = ImageFont.truetype(p, 200, index=idx)
+            if n == "AppleSDGothicNeo.ttc":
+                for i in range(12):
+                    try:
+                        candidate = ImageFont.truetype(p, 200, index=i)
+                    except OSError:
+                        break
+                    if candidate.getname()[1].lower() == ("bold" if bold else "regular"):
+                        return candidate
+            if "wght" in n:
+                font.set_variation_by_axes([700 if bold else 400])
+            return font
     return None
 
 

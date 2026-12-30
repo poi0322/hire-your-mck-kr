@@ -486,7 +486,13 @@ for s in spec["slides"]:
     lm = s["lead_message"]; body = s.get("body"); pts = list(points(body)) + list(points(s.get("layout"))) + list(points(s.get("basis")))
     # A-03 title length
     words = len(lm["text"].split())
-    if words > 25: out("A-03", "fail", f"title has {words} words (max 25)", sid)
+    if spec.get("meta", {}).get("language", "").startswith("ko"):
+        sys.path.insert(0, str(_here if (_here / "renderer").exists() else _here.parents[1]))
+        from renderer.korean import title_lines
+        title = (lm.get("prefix", "") + " " + lm["text"]).strip()
+        if title_lines(title) > 2:
+            out("A-03", "fail", "한글 제목이 두 줄을 초과합니다. 핵심 결론만 남기세요.", sid)
+    elif words > 25: out("A-03", "fail", f"title has {words} words (max 25)", sid)
     elif words > 21: out("A-03", "warn", f"title has {words} words (90% of observed titles ≤20)", sid)
     if lm["text"].rstrip().endswith("."): out("D8", "warn", "title ends with a period", sid)
     # A-01 numbers in title appear on slide
@@ -593,7 +599,7 @@ for s in spec["slides"]:
         sb = lay.get("sidebar") or {}
         if lay.get("variant") == "takeaway_sidebar":
             sb_chars = sum(len(x) for x in [sb.get("header", ""), sb.get("caption", "")] + sb.get("bullets", []) + [r["header"] + r["detail"] for r in sb.get("reasons", [])])
-            if sb_chars < 160 and not sb.get("rows"):
+            if sb_chars < 160 and not sb.get("rows") and not (spec["meta"].get("language") == "ko-KR" and len(sb.get("bullets", [])) >= 3):
                 out("A-12", "warn", f"takeaway sidebar has ~{sb_chars} chars and no rows; it will look empty below the first line", sid)
         if s.get("callout") and body.get("kind") == "table":
             missing = [r["label"] for r in body["rows"] if r["label"] != s["callout"]["target"] and not r.get("note") and not r.get("benchmark")]
@@ -1024,7 +1030,7 @@ if spec["mode"] == "deck_detailed":
     if n_ph:
         out("B-12", "warn", f"full deck still has {n_ph} '?' value(s): ask the user (multiple choice, with a recommended value and its basis) or estimate it from sourced inputs (B-08) before rendering")
 # B-05 deck level: key takeaways that restate the exec summary
-def _words(t): return set(re.findall(r"[a-z0-9%$.]+", t.lower())) - {"the", "a", "an", "and", "of", "to", "in", "our", "is", "by", "for", "with", "at"}
+def _words(t): return set(re.findall(r"[가-힣a-z0-9%$.]+", t.lower())) - {"the", "a", "an", "and", "of", "to", "in", "our", "is", "by", "for", "with", "at"}
 for kt in spec["storyline"].get("key_takeaways", []):
     for it in spec["storyline"]["exec_summary"]:
         a_, b_ = _words(kt), _words(it["text"])
@@ -1056,10 +1062,20 @@ def _tol(x):
     return 0.5 * 10 ** -dec + 1e-9
 
 
+WON = {"원": 1, "천원": 1e3, "만원": 1e4, "백만원": 1e6, "억원": 1e8, "조원": 1e12}
+_WON_AMOUNT = re.compile(r"([+−-]?[0-9][0-9,]*(?:[.]\d+)?)\s*(백만|천|만|억|조)?\s*원")
+
+
 def value_in_excerpt(value, unit, text):
     """True / False, or None when the text has no figure to compare."""
     if value == 0 and re.search(r"\b(no|none|zero|nil|not any)\b", text or "", re.I):
         return True
+    if unit and unit.replace(" ", "") in WON:
+        scale = WON[unit.replace(" ", "")]
+        amounts = [float(m[1].replace(",", "").replace("−", "-")) * WON[(m[2] or "") + "원"]
+                   for m in _WON_AMOUNT.finditer(text or "")]
+        if amounts:
+            return any(math.isclose(amount, value * scale, rel_tol=1e-10, abs_tol=0.001) for amount in amounts)
     nums = excerpt_numbers(text)
     if not nums:
         return None

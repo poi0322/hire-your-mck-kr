@@ -450,13 +450,13 @@ def chrome(c, spec, slide, page_no, footnotes=None):
         w = 2.5
         shp = c.rect(G["slide_w"] - m - w, G["tracker_top"] - 0.04, w, 0.29, fill=t["caution_bg"],
                      line=t["caution"], radius=0.05)
-        c.label_in(shp, slide.get("sticker") or STICKER, size=9, color=t["caution_ink"], bold=True)
+        c.label_in(shp, slide.get("sticker") or ("예시 · 자료 필요" if t.get("ko") else STICKER), size=9, color=t["caution_ink"], bold=True)
     y = G["source_top"]
     notes = list(footnotes or []) + list(slide.get("footnotes", []))
     low = spec.low_confidence(slide) if slide.get("role") in ("content", "backup") else []
     if low:
         txt = "; ".join(low)
-        notes.append("Lower confidence (secondary source, not re-checked, or sources differ): " + (txt if len(txt) < 110 else txt[:107] + "…"))
+        notes.append(("근거 재확인 필요 · " if t.get("ko") else "Lower confidence (secondary source, not re-checked, or sources differ): ") + (txt if len(txt) < 110 else txt[:107] + "…"))
     if notes:
         lines = [f"{i + 1}  {n}" for i, n in enumerate(notes)]
         n_lines = sum(max(1, _lines(ln, G["title_w"], S["source"])) for ln in lines)
@@ -503,12 +503,13 @@ def source_line(spec, slide):
         nm = spec.src.get(sid_, {}).get("name")
         if nm and nm not in names:
             names.append(nm)
+    ko = spec.meta.get("language", "").startswith("ko")
     if derived:
-        names.append("team analysis")
+        names.append("자체 계산" if ko else "team analysis")
     if not names:
         needs = has_placeholder(slide.get("body")) or slide.get("status") in ("ghost", "drafted")
-        return "Source: to be confirmed" if needs else ""
-    label = "Sources" if len(names) > 1 else "Source"
+        return ("출처 확인 필요" if ko else "Source: to be confirmed") if needs else ""
+    label = "출처" if ko else "Sources" if len(names) > 1 else "Source"
     return f"{label}: " + "; ".join(names)
 
 
@@ -671,7 +672,7 @@ def sidebar(c, spec, slide, x=None, w=None):
             paras = [[(r["detail"], {"color": ink})]]
             if pt and not known:
                 need = pt.get("label") or "a number to back this up"
-                paras.append([("Data needed: ", {"bold": True, "color": t["caution_ink"], "size": S["label"]}),
+                paras.append([(("필요 자료 · " if c.t.get("ko") else "Data needed: "), {"bold": True, "color": t["caution_ink"], "size": S["label"]}),
                               (need, {"color": t["caution_ink"], "size": S["label"]})])
             dsize = fit_size([r["detail"]] + ([pt.get("label") or ""] if pt and not known else []), w - 2 * pad - 0.5, step - 0.5,
                              S["body"], min_size=11, indent=0, line_spacing=1.1)
@@ -1337,8 +1338,8 @@ def _divider(c, gf, at, n, y, line):
         ln.name = "forecast divider"
         etree.SubElement(ln._element.spPr, qn("a:effectLst"))
         gf._element.addprevious(ln._element)
-    c.text(x - 1.3, y, 1.2, 0.22, "Actual", size=S["label"], color=t["muted"], align="r")
-    c.text(x + 0.1, y, 1.2, 0.22, "Forecast", size=S["label"], color=t["muted"])
+    c.text(x - 1.3, y, 1.2, 0.22, ("실적" if c.t.get("ko") else "Actual"), size=S["label"], color=t["muted"], align="r")
+    c.text(x + 0.1, y, 1.2, 0.22, ("전망" if c.t.get("ko") else "Forecast"), size=S["label"], color=t["muted"])
 
 
 def _last_actual(c, to_xy, vals, fc, unit, nf):
@@ -3195,7 +3196,7 @@ def initiative(c, spec, slide, body, box):
     x, y, w, h = box
     t = c.t
     tpl = body["template"]
-    foot = [p for p in ((("Owner", body.get("owner")), ("Timing", body.get("timing")))) if p[1]]
+    foot = [p for p in (((("담당" if c.t.get("ko") else "Owner"), body.get("owner")), (("일정" if c.t.get("ko") else "Timing"), body.get("timing")))) if p[1]]
     fh = 0.36 if foot else 0
     if foot:
         runs = []
@@ -3922,8 +3923,8 @@ def problem_statement(c, spec, slide, page_no):
             c.text(m + 0.7, yy, W - 0.7, rh, sec["question"], size=S["header"] + 2, color=t["title"], anchor="m", line_spacing=1.05)
             c.line(m, yy + rh, m + W, yy + rh, color=t["rule"])
         y += rh * len(qs_) + 0.3
-        terms = [("Decision maker", pr.get("decision_maker", "")), ("Success criteria", "; ".join(pr.get("success_criteria", []))),
-                 ("Timing", pr.get("deadline", "")), ("Out of scope", "; ".join(pr.get("out_of_scope", [])))]
+        terms = [(("의사결정자" if c.t.get("ko") else "Decision maker"), pr.get("decision_maker", "")), (("성공 기준" if c.t.get("ko") else "Success criteria"), "; ".join(pr.get("success_criteria", []))),
+                 (("일정" if c.t.get("ko") else "Timing"), pr.get("deadline", "")), (("검토 제외 범위" if c.t.get("ko") else "Out of scope"), "; ".join(pr.get("out_of_scope", [])))]
         cw = (W - 3 * 0.3) / 4
         for k, (head, txt) in enumerate(terms):
             xx = m + k * (cw + 0.3)
@@ -3931,10 +3932,10 @@ def problem_statement(c, spec, slide, page_no):
             c.text(xx, y + 0.25, cw, G["content_bottom"] - y - 0.25, txt, size=S["label"] + 1, color=t["text"], line_spacing=1.1)
         c.text(G["slide_w"] - m - 0.5, G["source_top"], 0.5, G["line_h"], str(page_no), size=S["source"], color=t["muted"], align="r")
         return
-    cells = [("Decision maker", [pr.get("decision_maker", "")]),
-             ("Success criteria", pr.get("success_criteria", [])),
+    cells = [(("의사결정자" if c.t.get("ko") else "Decision maker"), [pr.get("decision_maker", "")]),
+             (("성공 기준" if c.t.get("ko") else "Success criteria"), pr.get("success_criteria", [])),
              ("Timing and accuracy", [x for x in (pr.get("deadline"), pr.get("accuracy") and f"Accuracy needed: {pr['accuracy']}") if x]),
-             ("Out of scope", pr.get("out_of_scope", []) or ["None agreed"])]
+             (("검토 제외 범위" if c.t.get("ko") else "Out of scope"), pr.get("out_of_scope", []) or ["None agreed"])]
     cw = (W - 3 * 0.3) / 4
     hgt = G["content_bottom"] - y
     for k, (head, lines) in enumerate(cells):
@@ -3950,7 +3951,7 @@ def exec_summary(c, spec, slide, page_no, pages=None):
     t = c.t
     m = G["margin"]
     W = G["slide_w"] - 2 * m
-    c.text(m, G["title_top"], G["title_w"], G["title_h"], "Executive summary", size=S["title"], bold=True, font=t["font_title"], color=t["title"])
+    c.text(m, G["title_top"], G["title_w"], G["title_h"], ("핵심 요약" if c.t.get("ko") else "Executive summary"), size=S["title"], bold=True, font=t["font_title"], color=t["title"])
     y = 108 / 96
     gt = spec.raw.get("storyline", {}).get("governing_thought")
     if gt:
@@ -4008,12 +4009,12 @@ def end_page(c, spec, slide, page_no):
     story = spec.raw.get("storyline", {})
     steps = story.get("next_steps", [])
     takeaways = story.get("key_takeaways", [])
-    title = "Key takeaways and next steps" if takeaways and steps else ("Key takeaways" if takeaways else "Next steps")
+    title = ("핵심 결론과 실행 계획" if c.t.get("ko") else "Key takeaways and next steps") if takeaways and steps else (("핵심 결론" if c.t.get("ko") else "Key takeaways") if takeaways else ("실행 계획" if c.t.get("ko") else "Next steps"))
     c.text(m, G["title_top"], G["title_w"], G["title_h"], title, size=S["title"], bold=True, font=t["font_title"], color=t["title"])
     y0 = G["content_top"] - 0.25
     lw = W * 0.45 if takeaways and steps else (W if takeaways else 0)
     if takeaways:
-        c.text(m, y0, lw, 0.3, "Key takeaways", size=S["header"] + 1, bold=True, color=t["title"])
+        c.text(m, y0, lw, 0.3, ("핵심 결론" if c.t.get("ko") else "Key takeaways"), size=S["header"] + 1, bold=True, color=t["title"])
         c.line(m, y0 + 0.38, m + lw, y0 + 0.38, color=t["primary"], weight=1.5)
         _bullets(c, takeaways, m, y0 + 0.55, lw, G["content_bottom"] - y0 - 0.55,
                  size=fit_size(takeaways, lw, G["content_bottom"] - y0 - 0.55, S["body"] + 2, line_spacing=1.15))
@@ -4022,10 +4023,10 @@ def end_page(c, spec, slide, page_no):
         pw = W - (px - m)
         # a table: action | owner | timing
         cols = [pw * 0.62, pw * 0.2, pw * 0.18]
-        heads = ["Action", "Owner", "Timing"]
+        heads = [("실행 과제" if c.t.get("ko") else "Action"), ("담당" if c.t.get("ko") else "Owner"), ("일정" if c.t.get("ko") else "Timing")]
         hx = px
         for hd, cw in zip(heads, cols):
-            c.text(hx + (0.6 if hd == "Action" else 0), y0, cw, 0.3, hd, size=S["header"], bold=True, color=t["muted"])
+            c.text(hx + (0.6 if hd == ("실행 과제" if c.t.get("ko") else "Action") else 0), y0, cw, 0.3, hd, size=S["header"], bold=True, color=t["muted"])
             hx += cw
         c.line(px, y0 + 0.38, px + pw, y0 + 0.38, color=t["primary"], weight=1.5)
         top = y0 + 0.5
@@ -4155,7 +4156,7 @@ def agenda_tracker(c, spec, slide, page_no, pages=None):
     if app:  # dc3, cap23: the appendix is the last item of the contents
         dim = cur is not None
         c.text(m + 0.25, yy, nw - 0.25, rh, "A", size=30, bold=True, font=t["font_title"], anchor="m", color=t["gray_mid"] if dim else t["primary"])
-        c.text(m + nw, yy, tw, rh, "Appendix", size=S["header"] + 7, bold=True, font=t["font_title"], anchor="m",
+        c.text(m + nw, yy, tw, rh, ("부록" if c.t.get("ko") else "Appendix"), size=S["header"] + 7, bold=True, font=t["font_title"], anchor="m",
                color=t["placeholder"] if dim else t["title"])
         if pages and app["id"] in pages:
             c.text(m + W - pgw, yy, pgw - 0.15, rh, f"p. {pages[app['id']]}", size=S["label"] + 1, anchor="m", align="r",
@@ -4170,7 +4171,7 @@ def appendix_divider(c, spec, slide, page_no, pages=None):
     m = G["margin"]
     pw = 4.4
     c.rect(0, 0, pw, G["slide_h"], fill=t["primary"])
-    c.text(m, 1.3, pw - 2 * m, 1.0, "Appendix", size=44, bold=True, font=t["font_title"], color=t["white"], anchor="t")
+    c.text(m, 1.3, pw - 2 * m, 1.0, ("부록" if c.t.get("ko") else "Appendix"), size=44, bold=True, font=t["font_title"], color=t["white"], anchor="t")
     c.rect(m, 2.45, 0.9, 0.05, fill=t["highlight"])
     tx = pw + 0.8
     tw = G["slide_w"] - tx - m
@@ -5331,6 +5332,11 @@ def layout_check(slide, page_no, body_font="Arial"):
 def render(spec_dict, out_path, theme=None, font_pair=None):
     spec = Spec(spec_dict)
     tok = tokens.resolve(theme or spec.meta.get("theme"), font_pair or spec.meta.get("font_pair"))
+    ko = spec.meta.get("language", "").startswith("ko")
+    if ko:
+        from . import korean
+        family = korean.font()
+        tok.update(font_body=family, font_title=family, font_pair=family, ko=True)
     FONTS.update(body=tok["font_body"], title=tok["font_title"])
     prs = Presentation()
     prs.slide_width = Inches(G["slide_w"])
@@ -5365,5 +5371,10 @@ def render(spec_dict, out_path, theme=None, font_pair=None):
         own = [re.sub(r"^slide [^:]+: ", "", w_) for w_ in SIDEBAR_WARN]
         warnings += layout_check(slide, i, tok["font_body"]) + [f"p{i} (slide {sl['id']}): {w_}" for w_ in own]
         SIDEBAR_WARN.clear()
+    if ko:
+        prs.core_properties.last_modified_by = ""
+        prs.core_properties.language = "ko-KR"
+        prs.core_properties.title = spec.meta.get("title", "")
+        korean.office_fonts(prs, family)
     prs.save(out_path)
     return {"path": out_path, "slides": len(spec_dict["slides"]), "theme": tok["theme"], "font_pair": tok["font_pair"], "warnings": warnings}

@@ -1,0 +1,5 @@
+interface:
+  display_name: "한국어 전략 보고서"
+  short_description: "사내 자료와 공개 근거를 검토해 한국어 PPT와 근거 엑셀을 만듭니다"
+  brand_color: "#1745BA"
+  default_prompt: "$hire-your-mck-kr 지정한 자료에서 의사결정에 필요한 근거를 찾아 한국어 전략 보고서로 만들어줘."

@@ -38,3 +38,23 @@ docs/research/raw/
 
 # Built skill (tools/build_skill.py)
 dist/
+
+# Korean skill — keep local work and exported documents out of Git
+private/
+company-data/
+knowledge/
+internal/
+inputs/
+outputs/
+*.private.json
+*.local.json
+*.pptx
+*.xlsx
+*.xls
+*.docx
+*.pdf
+*.hwp
+*.hwpx
+*.csv
+*.tsv
+.env.*

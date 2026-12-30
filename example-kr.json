@@ -1,0 +1,318 @@
+{
+  "spec_version": "0.1",
+  "mode": "single_slide",
+  "meta": {
+    "title": "온라인 출고 역량 검토",
+    "company_name": "가상 상점",
+    "date": "2026-01-15",
+    "audience": "운영 책임자",
+    "purpose": "출고 인력 조정 검토",
+    "language": "ko-KR",
+    "theme": "navy",
+    "confidentiality": "가상 예제"
+  },
+  "inputs": [
+    {
+      "id": "input1",
+      "kind": "file",
+      "label": "시연용 매출원장",
+      "content": "가상원장.xlsx"
+    }
+  ],
+  "storyline": {
+    "governing_thought": "온라인 매출이 매장 매출을 추월해 출고 역량 점검이 필요하다",
+    "exec_summary": [
+      {
+        "id": "1",
+        "text": "온라인 매출이 매장 매출을 추월해 출고 역량 점검이 필요하다",
+        "supports": [
+          "1"
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "1",
+      "title": "판매 채널",
+      "exec_item_id": "1",
+      "tracker_label": "판매 채널"
+    }
+  ],
+  "slides": [
+    {
+      "id": "1",
+      "role": "content",
+      "section_id": "1",
+      "status": "filled",
+      "archetype": "line-trend",
+      "message_type": "time-series",
+      "lead_message": {
+        "text": "온라인 매출이 매장 매출을 추월해 출고 역량 점검이 필요하다",
+        "highlights": [
+          "온라인"
+        ],
+        "clauses": 1
+      },
+      "unit_line": "**채널별 연간 매출**, 억 원, 2022~2025년",
+      "layout": {
+        "variant": "takeaway_sidebar",
+        "sidebar": {
+          "header": "인력 배치 전 확인할 사항",
+          "kind": "bullets",
+          "bullets": [
+            "**주문량** · 매출 증가가 주문 건수와 객단가 중 어디서 발생했는지 구분한다",
+            "**처리 능력** · 시간대별 출고 대기 건수와 지연율을 대조한다",
+            "**의사결정** · 출고 지연이 집중되는 시간대부터 인력 재배치를 시험한다"
+          ]
+        }
+      },
+      "body": {
+        "kind": "chart",
+        "chart_type": "line",
+        "categories": [
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "series": [
+          {
+            "name": "온라인",
+            "points": [
+              {
+                "data_ref": "net2022"
+              },
+              {
+                "data_ref": "net2023"
+              },
+              {
+                "data_ref": "net2024"
+              },
+              {
+                "data_ref": "net2025"
+              }
+            ]
+          },
+          {
+            "name": "매장",
+            "points": [
+              {
+                "data_ref": "shop2022"
+              },
+              {
+                "data_ref": "shop2023"
+              },
+              {
+                "data_ref": "shop2024"
+              },
+              {
+                "data_ref": "shop2025"
+              }
+            ]
+          },
+          {
+            "name": "전체",
+            "points": [
+              {
+                "data_ref": "all2022"
+              },
+              {
+                "data_ref": "all2023"
+              },
+              {
+                "data_ref": "all2024"
+              },
+              {
+                "data_ref": "all2025"
+              }
+            ]
+          }
+        ],
+        "highlight": [
+          "온라인"
+        ],
+        "sort": "none",
+        "value_format": "0"
+      },
+      "footnotes": [
+        "가상 예시 자료로 작성한 시연용 분석입니다. 실제 기업의 실적이 아닙니다."
+      ]
+    }
+  ],
+  "data_points": [
+    {
+      "id": "net2022",
+      "slide_id": "1",
+      "label": "온라인 매출",
+      "value": 6,
+      "unit": "억원",
+      "period": "2022",
+      "source_id": "ledger",
+      "used_in": "매출 추이",
+      "locator": "채널별!B2",
+      "excerpt": "2022년 온라인 매출 6억 원"
+    },
+    {
+      "id": "shop2022",
+      "slide_id": "1",
+      "label": "매장 매출",
+      "value": 12,
+      "unit": "억원",
+      "period": "2022",
+      "source_id": "ledger",
+      "used_in": "매출 추이",
+      "locator": "채널별!C2",
+      "excerpt": "2022년 매장 매출 12억 원"
+    },
+    {
+      "id": "all2022",
+      "slide_id": "1",
+      "label": "전체 매출",
+      "value": 18,
+      "unit": "억원",
+      "period": "2022",
+      "source_id": "calc",
+      "used_in": "매출 추이",
+      "derived_from": [
+        "net2022",
+        "shop2022"
+      ],
+      "calc": "net2022 + shop2022",
+      "formula": "온라인 6억 원 + 매장 12억 원"
+    },
+    {
+      "id": "net2023",
+      "slide_id": "1",
+      "label": "온라인 매출",
+      "value": 8,
+      "unit": "억원",
+      "period": "2023",
+      "source_id": "ledger",
+      "used_in": "매출 추이",
+      "locator": "채널별!B3",
+      "excerpt": "2023년 온라인 매출 8억 원"
+    },
+    {
+      "id": "shop2023",
+      "slide_id": "1",
+      "label": "매장 매출",
+      "value": 12,
+      "unit": "억원",
+      "period": "2023",
+      "source_id": "ledger",
+      "used_in": "매출 추이",
+      "locator": "채널별!C3",
+      "excerpt": "2023년 매장 매출 12억 원"
+    },
+    {
+      "id": "all2023",
+      "slide_id": "1",
+      "label": "전체 매출",
+      "value": 20,
+      "unit": "억원",
+      "period": "2023",
+      "source_id": "calc",
+      "used_in": "매출 추이",
+      "derived_from": [
+        "net2023",
+        "shop2023"
+      ],
+      "calc": "net2023 + shop2023",
+      "formula": "온라인 8억 원 + 매장 12억 원"
+    },
+    {
+      "id": "net2024",
+      "slide_id": "1",
+      "label": "온라인 매출",
+      "value": 11,
+      "unit": "억원",
+      "period": "2024",
+      "source_id": "ledger",
+      "used_in": "매출 추이",
+      "locator": "채널별!B4",
+      "excerpt": "2024년 온라인 매출 11억 원"
+    },
+    {
+      "id": "shop2024",
+      "slide_id": "1",
+      "label": "매장 매출",
+      "value": 10,
+      "unit": "억원",
+      "period": "2024",
+      "source_id": "ledger",
+      "used_in": "매출 추이",
+      "locator": "채널별!C4",
+      "excerpt": "2024년 매장 매출 10억 원"
+    },
+    {
+      "id": "all2024",
+      "slide_id": "1",
+      "label": "전체 매출",
+      "value": 21,
+      "unit": "억원",
+      "period": "2024",
+      "source_id": "calc",
+      "used_in": "매출 추이",
+      "derived_from": [
+        "net2024",
+        "shop2024"
+      ],
+      "calc": "net2024 + shop2024",
+      "formula": "온라인 11억 원 + 매장 10억 원"
+    },
+    {
+      "id": "net2025",
+      "slide_id": "1",
+      "label": "온라인 매출",
+      "value": 15,
+      "unit": "억원",
+      "period": "2025",
+      "source_id": "ledger",
+      "used_in": "매출 추이",
+      "locator": "채널별!B5",
+      "excerpt": "2025년 온라인 매출 15억 원"
+    },
+    {
+      "id": "shop2025",
+      "slide_id": "1",
+      "label": "매장 매출",
+      "value": 9,
+      "unit": "억원",
+      "period": "2025",
+      "source_id": "ledger",
+      "used_in": "매출 추이",
+      "locator": "채널별!C5",
+      "excerpt": "2025년 매장 매출 9억 원"
+    },
+    {
+      "id": "all2025",
+      "slide_id": "1",
+      "label": "전체 매출",
+      "value": 24,
+      "unit": "억원",
+      "period": "2025",
+      "source_id": "calc",
+      "used_in": "매출 추이",
+      "derived_from": [
+        "net2025",
+        "shop2025"
+      ],
+      "calc": "net2025 + shop2025",
+      "formula": "온라인 15억 원 + 매장 9억 원"
+    }
+  ],
+  "sources": [
+    {
+      "id": "ledger",
+      "kind": "user_provided",
+      "name": "가상 매출원장",
+      "input_id": "input1"
+    },
+    {
+      "id": "calc",
+      "kind": "derived",
+      "name": "채널별 매출 합계"
+    }
+  ]
+}

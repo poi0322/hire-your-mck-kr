@@ -62,7 +62,7 @@ def norm(t):
 
 
 def _words(t):
-    return set(re.findall(r"[a-z0-9]+", norm(t))) - {"the", "a", "an", "of", "in", "or", "and", "to", "for", "this", "its"}
+    return set(re.findall(r"[가-힣a-z0-9]+", norm(t))) - {"the", "a", "an", "of", "in", "or", "and", "to", "for", "this", "its"}
 
 
 def find_in_table(excerpt, sheets):

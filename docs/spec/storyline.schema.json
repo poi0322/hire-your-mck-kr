@@ -120,7 +120,7 @@
           "format": "date"
         },
         "language": {
-          "const": "en-US"
+          "enum": ["en-US", "ko-KR"]
         },
         "confidentiality": {
           "type": "string"

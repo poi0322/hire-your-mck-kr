@@ -134,6 +134,9 @@ def render(spec_dict, out_path, primary="0B1F33"):
                     s.get("accessed"), s.get("cites"), s.get("recency_ok")])
     for w, col in zip([6, 60, 14, 6, 30, 40, 11, 11, 30, 30], "ABCDEFGHIJ"):
         src.column_dimensions[col].width = w
+    if spec.meta.get("language") == "ko-KR":
+        from .korean import workbook
+        workbook(wb)
     wb.save(out_path)
     return {"path": out_path, "sheets": len(wb.sheetnames)}
 
