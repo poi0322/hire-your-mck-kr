@@ -2,6 +2,7 @@
 import argparse
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -39,6 +40,34 @@ def validate(spec):
                 raise ValueError(f"{dp['id']} 내부자료의 근거 위치와 발췌문이 필요합니다.")
 
 
+# Deliberately advisory. Do not rewrite source text, quotations or notes.
+_SENTENCE_END = re.compile(
+    r'(?:합니다|됩니다|입니다|습니다|한다|하다|된다|됐다|했다|있다|없다|이다|보인다|나타났다|해야 한다)[.。]?$'
+)
+
+
+def style_warnings(spec):
+    """Flag common prose endings only in the report copy written by the author."""
+    def authored_text():
+        story = spec['storyline']
+        yield '핵심 결론', story['governing_thought']
+        for i, item in enumerate(story['exec_summary'], 1):
+            yield f'핵심 요약 {i}', item['text']
+        for i, sl in enumerate(spec['slides'], 1):
+            if sl['role'] not in ('content', 'backup'):
+                continue
+            yield f'{i}쪽 제목', sl['lead_message']['text']
+            yield f'{i}쪽 결론', sl.get('so_what', '')
+            side = (sl.get('layout') or {}).get('sidebar') or {}
+            yield f'{i}쪽 소제목', side.get('header', '')
+            for j, bullet in enumerate(side.get('bullets', []), 1):
+                yield f'{i}쪽 항목 {j}', bullet
+
+    for label, text in authored_text():
+        if isinstance(text, str) and _SENTENCE_END.search(text.replace('**', '').strip()):
+            yield f'{label} · 서술형 종결 확인. 의미와 조건을 유지해 개조식으로 정리 권장'
+
+
 def report(spec):
     lines = ['# ' + spec['meta']['title'], '', spec['storyline']['governing_thought'], '', '## 핵심 요약', '']
     lines += ['- ' + item['text'] for item in spec['storyline']['exec_summary']]
@@ -64,6 +93,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('spec', type=Path)
     ap.add_argument('--out', required=True, type=private_path)
+    ap.add_argument('--style', choices=['executive', 'narrative'], default='executive',
+                    help='경영진 보고 문체 확인. 서술형은 문체 안내 생략')
     ap.add_argument('--pdf', action='store_true', help='LibreOffice로 PDF도 변환')
     ap.add_argument('--replace', action='store_true', help='기존 출력 파일 교체')
     args = ap.parse_args()
@@ -72,6 +103,9 @@ def main():
         private_path(src)
     spec = json.loads(src.read_text(encoding='utf-8-sig'))
     validate(spec)
+    if args.style == 'executive':
+        for warning in style_warnings(spec):
+            print('문체 확인 ·', warning, file=sys.stderr)
     dest = args.out
     name = src.stem
     suffixes = ['.pptx', '-sources.xlsx', '.md'] + (['.pdf'] if args.pdf else [])

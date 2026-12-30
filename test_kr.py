@@ -12,7 +12,7 @@ from openpyxl import Workbook, load_workbook
 from pptx import Presentation
 
 from company_docs import HERE, private_path, search
-from mck_kr import validate
+from mck_kr import validate, style_warnings
 from renderer.korean import font
 
 
@@ -82,6 +82,23 @@ class TestKR(unittest.TestCase):
         self.assertIn('월별!1행', [hit['locator'] for hit in hits])
         self.assertEqual(len(list(search(self.work, '매출', limit=1))), 1)
 
+    def test_executive_style(self):
+        self.assertEqual(list(style_warnings(self.spec)), [])
+        slide = self.spec['slides'][0]
+        slide['lead_message']['text'] = '출고 역량 점검이 필요하다'
+        slide['layout']['sidebar']['bullets'][0] = '**주문량** · 주문 건수를 비교한다.'
+        self.spec['storyline']['exec_summary'][0]['text'] = '주문량 확인이 필요합니다.'
+        warnings = list(style_warnings(self.spec))
+        self.assertEqual(len(warnings), 3)
+        for label in ('1쪽 제목', '1쪽 항목 1', '핵심 요약 1'):
+            self.assertTrue(any(label in msg for msg in warnings))
+
+    def test_verbatim_material(self):
+        self.spec['data_points'][0]['excerpt'] = '매출은 6억 원이다.'
+        self.spec['slides'][0]['speaker_notes'] = '이 부분을 먼저 살펴보겠습니다.'
+        self.spec['slides'][0]['layout']['sidebar']['bullets'][0] = '“출고 지연이 잦아졌다.”'
+        self.assertEqual(list(style_warnings(self.spec)), [])
+
     def test_office(self):
         out = self.work/'output'
         cmd = [sys.executable, str(HERE/'mck_kr.py'), str(HERE/'example-kr.json'), '--out', str(out)]
@@ -90,11 +107,15 @@ class TestKR(unittest.TestCase):
         ppt = out/'example-kr.pptx'
         slide = Presentation(ppt).slides[0]
         self.assertTrue(any(s.has_chart for s in slide.shapes))
+        title = self.spec['slides'][0]['lead_message']['text']
+        self.assertTrue(any(s.has_text_frame and title in s.text for s in slide.shapes))
+        self.assertEqual((out/'example-kr.md').read_text(encoding='utf-8').count(title), 1)
         self.assertIn(font(), slide._element.xml)
         self.assertIn('a:ea', slide._element.xml)
         self.assertIn('ko-KR', slide._element.xml)
         self.assertTrue(list(search(out, '온라인')))
         wb = load_workbook(out/'example-kr-sources.xlsx')
+        self.assertIn(title, wb['장표 목록']['B2'].value)
         self.assertEqual(wb['계산식']['C7'].value, '=C5+C6')
         self.assertEqual(wb['출처']['B2'].value, '가상 매출원장')
         self.assertIn('온라인', (out/'example-kr.md').read_text(encoding='utf-8'))
